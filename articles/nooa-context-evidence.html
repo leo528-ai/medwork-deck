@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从 NVIDIA 的 NOOA 看智能体如何在压缩上下文后找回证据，以及为什么省 token 不一定省算力。"><title>让 Agent 自己整理上下文，证据放在哪里</title>
+<style>
+:root{color-scheme:light;--paper:#f8f5ed;--ink:#282521;--mute:#635b51;--line:#dcd2c3;--accent:#795137}*{box-sizing:border-box}html{scroll-padding-top:2rem}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.86 system-ui,sans-serif}main{max-width:760px;padding:46px 24px 70px;margin:auto}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--accent)}.back,.kicker,.byline,figcaption,footer{font-size:.86rem;color:var(--mute)}.kicker{margin-top:50px;letter-spacing:.17em}h1,h2{font-family:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;line-height:1.3}h1{font-size:clamp(2.2rem,7vw,4rem);margin:.2em 0 .4em;letter-spacing:-.025em}h2{font-size:1.65rem;margin-top:2.3em}.dek{font-size:1.18rem;line-height:1.7}.byline{margin-bottom:2rem}nav,footer,aside{border-block-start:1px solid var(--line)}nav{padding:.8rem 0 0}nav ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1.6rem;padding-left:1.35rem}aside{margin:1.7rem 0;padding:1rem 0 0}footer{margin-top:3rem;padding-top:1rem}code{font-size:.88em}li{padding:.13rem 0}@media(max-width:540px){main{padding-top:26px}nav ol{grid-template-columns:1fr}body{font-size:16px}}
+</style></head>
+<body><main><a class="back" href="../blog/">← 博客首页</a><header><p class="kicker">上下文与知识 · NVIDIA 工程解读</p><h1>让 Agent 自己整理上下文，证据放在哪里</h1><p class="dek">模型可以决定哪些工作笔记先收起来。要让它稍后还能凭原文回答，得把找回证据这件事写进系统。</p><p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人<br><time datetime="2026-11-27">2026 年 11 月 27 日</time></p></header>
+<nav aria-label="文章目录"><strong>目录</strong><ol><li><a href="#object">把工具结果留在运行时</a></li><li><a href="#policy">何时压缩，谁来决定</a></li><li><a href="#bench">怎么读 21% 到 56%</a></li><li><a href="#cost">更短的提示也可能更贵</a></li><li><a href="#test">交付时怎样验收</a></li></ol></nav>
+<p>假设一个 Agent 要在几十份制度文件里核对同一个数字。先读到原表，后来读到修订通知；它为了给下一轮腾空间，只把「上限是 80」写进摘要。到了交付，系统给出了引用，却已经说不清 80 来自哪一版。这个错误和窗口够不够长有关，也和系统是否允许模型回到原表有关。后一件事更容易被我们在设计时漏掉。</p>
+<p>NVIDIA 七月的 <a href="https://developer.nvidia.com/blog/six-agent-harness-capabilities-for-higher-model-performance/">NOOA 技术博客</a>给了我一个有用的视角：把模型正在阅读的东西，和任务实际上拥有的东西分开。十一月的<a href="https://arxiv.org/html/2611.34147v1">跟进预印本</a>进一步测了一个问题：如果模型能主动整理自己的阅读窗口，任务究竟会做得更好，还是只会更早下结论？</p>
+<section id="object"><h2>一、把工具结果留在运行时</h2>
+<p>NOOA 用 Python 对象表示 Agent。字段保存运行状态，方法定义它能做什么，类型约束参数和返回值；普通方法走确定性代码，需要模型决策的部分才进入模型循环。模型拿到的是对象引用和有限预览。假如工具取回一张一万行的表，可以让代码按列分组，先给模型看列名、样本和一个聚合结果，需要时再读指定行。不必把整张表在每次工具调用后转成文本，重塞给模型。</p>
+<p>这套设计把六个决定放进同一处：参数和输出能否验证，长对象能否保留引用，能否用代码组合动作，循环如何组织，状态由什么载体保存，以及模型能否调用上下文管理工具。把它们放到同一个接口的好处，是工程师能单独检查一个环节，不用把所有行为都归因于提示词。NOOA 另用 SQLite 持久化带类型的记忆及其关系。长期记忆、全量工具结果和当下提示窗口各有职责；有了其中之一，并不会自动得到另外两个。</p>
+<p>七月博客的 SWE-bench Verified 结果很能说明引用的价值。它报告 GPT-5.5 在该配置下通过 82.2%，平均每题约 29 次模型调用、110 万 token；文中两个比较点分别约 66 次、220 万和 29 次、130 万。和前一个比较点差一倍，和后一个显然没有。作者还说在这个基准里并不需要压缩上下文：少搬运大对象，已经让会话大部分时间能保留可复用的前缀。这不是所有任务都无需压缩，也不是把 Python 加进去就能普遍节省一半。</p></section>
+<section id="policy"><h2>二、何时压缩，谁来决定</h2>
+<p>十一月论文换了工作：一组是 90 道美国联邦收支资料问答，要跨原始文档找证据；另一组是 22 个 Kaggle 工程任务，要在数据、代码与实验记录之间往返。前者一读就是长表和成段材料，更容易遇到空间压力。研究者在 8K 到 512K 的请求硬上限内比较两种策略。</p>
+<p>固定策略在使用率达到 80% 时整理较早的历史，保留起始指令和最近十个事件；由模型主导时，模型能主动挑选事件范围，用摘要替换并归档原文，随后按事件标识取回。后一组同时获得剩余空间指示、临近上限提醒，以及到约 85% 再考虑整理的提示。两组超过硬上限仍有旧事件裁剪和重试，连续失败计错。这样设计更接近两套产品方案的对照；要知道增益究竟来自编辑权、压力提示还是时机，得做单独消融。</p>
+<p>我喜欢把「归档」理解成把摊在桌面的资料放回柜子。你可以腾出桌面，但需要一张能找到柜门和文件夹的索引。只留下「这一段讨论过预算」，和留下「预算表第 3 页第 7 行、第二版、原表编号」，是完全不同的做法。模型负责决定暂时收起哪串推理，系统可以要求决定数字、版本和原文地址始终能找到。</p></section>
+<section id="bench"><h2>三、怎么读 21% 到 56%</h2>
+<p>在 OfficeQA Pro v2、32K 预算下，GPT-6.1 Sol 从 21% 到 56%，是 35 个百分点的提升。分母是该基准的全部 90 道题，包含错误和失败，并非只对顺利跑完的任务评分。空间宽松后差距缩小；在更少受上下文挤压的 MLE-bench Lite 上，收益也小得多。对照线是论文里的固定策略，不是更换模型的收益，更不是企业真实任务的平均提升。</p>
+<p>四个模型对同一接口反应不一样。三个模型在 42%–53% 的任务里至少压缩过一次，Opus 5.5 只有约 4%。GPT 有效压缩前后的请求大小，中位比约 3.7；其约 19% 的压缩操作后来又取回过归档内容，这个比例在论文口径中还是下界。说明「可以回来找」不只是备份条款。另一方面，在 Kimi K3 的 32K 文档实验里，累计输入从 6200 万降到 3600 万，得分从 41% 到 43%。这里的 token 包括跨轮重复的、已经缓存的输入，两百分点也不宜看成稳健增益。</p>
+<p>把 85% 的时机提示拿掉，部分模型反而过早整理。例如 Kimi 在 128K 时首次压缩的中位点从约 84% 移到 29%；高预算段里，Kimi 和 DeepSeek 的无时机提示变体比固定基线低约八个百分点。对团队而言，工具调得勤不一定代表用得好。看它是否在形成结论前就丢掉了需要复核的证据，比看压缩动作的调用次数更有用。论文没有验证这些模型各自的训练方法，不能反推某家已经专门训过它们如何整理上下文。</p></section>
+<section id="cost"><h2>四、更短的提示也可能更贵</h2>
+<p>模型每次回答前，服务要先处理输入，这一步叫 prefill。普通前缀缓存靠请求开头保持不变来复用计算。中间一长段换成两句摘要，新请求确实短了些，但编辑点之后即使文字不变，标准前缀缓存也不再直接命中。你少传了字，推理引擎却可能重算更多。线上算账要分别看累计输入、实际重新处理的输入、生成和排队时间。</p>
+<p>论文另做了后缀缓存复用的原型。它尽量沿用编辑点之后未改文字的缓存，这和完整重算不严格等价。用 SGLang 上的 Qwen3.6-27B、32K 预算，在三个基准里测到每请求少 4%–15% 的 prefill 工作量，未测出精度变化。一个开源模型和一个引擎不足以给出普遍结论；特别不能拿这个幅度推断线上价格、尾延迟、卡数或清理长会话所需的人力。</p></section>
+<section id="test"><h2>五、交付时怎样验收</h2>
+<p>如果我要选一组起步实验，不会先比较谁的窗口最大。我会给同一模型、同一工具和同一批任务跑三种规则：固定阈值整理；模型自主整理；模型自主整理，但交付前关键证据必须回读。用长短不同的任务，提前放进几种不容易看出来的失效：同字段出现两版、证据已归档、链接可开但版本变了、源站真的无法访问。用合成资料改值，不用真实病历做故障注入。</p>
+<aside><strong>一个最小判例：</strong>旧版预算写 80，修订版写 60。模型得到「当前预算」这个问题时，只有答 60、定位到修订文档且该版本可访问才算通过。只答对数字但引旧版，和重新打开失败却擅自补数字，都记为未完成。允许它在证据缺失时明确说明缺什么。</aside>
+<p>结果至少要报四项：任务成功率，引用版本正确率，无证据时的错误交付率，每个验收通过任务的实际开销。尾延迟与全程成本单列，失败重跑也计入。对医疗工作台，模型可以整理临时笔记、选择检索顺序；报告身份、可见版本、权限和临床结论的审核条件应留在业务系统。缓存是否命中，也不该决定一条证据还能不能用于交付。</p>
+<p>以后窗口会更大，工具拿回的材料也会更多。给模型腾出空间是好事。腾完以后还能回到那张表，核对到原始那一行，才是生产系统里值得花力气做对的部分。</p></section>
+<footer><p>原始来源：<a href="https://developer.nvidia.com/blog/six-agent-harness-capabilities-for-higher-model-performance/">NVIDIA Technical Blog，2026-07-27</a>；<a href="https://arxiv.org/html/2611.34147v1">Devoto 等，2026-11-25 预印本 v1</a>，特别是第 3–8 节。文中的验收例是工程建议，不是临床验证结果。</p><p><a href="./index.html">返回系列目录</a></p></footer></main></body></html>
