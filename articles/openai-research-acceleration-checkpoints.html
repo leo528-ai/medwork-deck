@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人">
+<meta name="description" content="重读 OpenAI 的科研加速报告：任务用量、无人介入成功率、实验次数和研发成果之间，隔着哪些验收步骤。">
+<link rel="canonical" href="https://leo528-ai.github.io/medwork-deck/articles/openai-research-acceleration-checkpoints.html">
+<title>Agent 会盯训练，为什么还不能放心让它发起训练？</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7f3;--ink:#262d27;--muted:#5c635b;--line:#ddd9ce;--accent:#295449}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.95 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:830px;margin:auto;padding:clamp(22px,6vw,70px) clamp(20px,5vw,60px) 65px}a{color:var(--accent);text-underline-offset:.17em}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}header{border-bottom:1px solid var(--line);padding-bottom:22px}h1,h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;line-height:1.35}h1{font-size:clamp(31px,6.3vw,58px);margin:.65em 0 .5em;letter-spacing:-.035em}h2{font-size:clamp(22px,4vw,32px);margin:1.55em 0 .55em}p{margin:.85em 0}nav{margin:25px 0 40px;padding:12px 20px;border:1px solid var(--line);border-radius:9px}nav ol{columns:2;margin:.2em 0;padding-left:1.65em}h2{scroll-margin-top:1em}.eyebrow,.byline,figcaption,footer{color:var(--muted);font-size:.88em}.table{overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.3rem 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem;line-height:1.65}caption{text-align:left;padding:.4rem;color:var(--muted)}th,td{text-align:left;vertical-align:top;padding:.5rem;border-top:1px solid var(--line)}aside{margin:1.25em 0;border-left:3px solid var(--accent);padding:.25em 1em;background:#f0efe8}footer{border-top:1px solid var(--line);padding-top:1em;margin-top:3em}@media(max-width:520px){nav ol{columns:1}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body><main>
+<header>
+<p class="eyebrow">研发度量 · 2026 年 12 月 8 日</p>
+<h1>Agent 会盯训练，为什么还不能放心让它发起训练？</h1>
+<p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人</p>
+<p>同一个实验，盯着跑和决定怎么跑，两件事的难度差了多少？OpenAI 给出了一个少见的内部切面：在它已经交给 Agent 的任务里，监控训练是否出问题的无人介入成功率估计为 79%，发起训练则是 35%。两项工作都叫训练，实际用的是两种不同的判断。前一个任务往往可以围绕已有目标找异常；后一个任务得选配置、确认实验假设、判断值不值得占用资源。出了错，返工的代价也不一样。</p>
+</header>
+<nav aria-label="文章目录"><ol><li><a href="#work">先看任务，不看总分</a></li><li><a href="#inputs">用量和成本怎么读</a></li><li><a href="#people">人还卡在哪几步</a></li><li><a href="#outputs">实验多了，发现呢</a></li><li><a href="#design">怎样在团队里验证</a></li><li><a href="#clinic">医学科研里的同一道题</a></li></ol></nav>
+<section aria-labelledby="work">
+<h2 id="work">一、先看任务，不看总分</h2>
+<p>这组数据来自 OpenAI 11 月 18 日发布的<a href="https://openai.com/index/research-acceleration-jagged-frontier/">内部科研加速报告</a>。从 3 月到 10 月，按研究人员完成工作所需时间的估计分组：两到四小时组，无人介入成功率估计从 23% 升到 46%；四到八小时组，从 13% 到 35%。这里的小时数是对<strong>人在没有这次委派时需要多少工时</strong>的估计，不是 Agent 的实际运行时间，两个数也都不是全体研发任务的覆盖率。</p>
+<div class="table"><table><caption>估计无人介入成功率；以下是报告中不同任务的样例</caption><thead><tr><th scope="col">任务</th><th scope="col">成功率</th><th scope="col">读数时先问什么</th></tr></thead><tbody>
+<tr><th scope="row">监控训练异常</th><td>79%</td><td>异常规则是否事先定义？发现后谁决定处置？</td></tr>
+<tr><th scope="row">回答技术问题</th><td>72%</td><td>答案能否从代码、配置或日志中核验？</td></tr>
+<tr><th scope="row">发起训练</th><td>35%</td><td>假设、预算和停止条件是否已经确定？</td></tr>
+<tr><th scope="row">构建评测、强化学习或 Agent 环境</th><td>29%</td><td>环境能否测到想测的能力，而不是让模型刷分？</td></tr>
+<tr><th scope="row">编写推理与服务代码</th><td>25%</td><td>功能通过后，兼容性、延迟和回滚还能否过关？</td></tr>
+</tbody></table></div>
+<p>报告把 8 月 1 日至 10 月 18 日的已委派任务按类型分组，沟通、分析、构建分别约为 69%、58%、43%。这些数字不能直接用来给团队排成熟度。先决定外包哪类事的是研究员；模型升级之后，他们会委派原来不敢委派的事，也可能学会把同一件事拆得更清楚。即使工时桶一样，三月和十月装进去的任务也可能不同。上升既可能来自能力变化，也可能来自选择变化。只拿一次横截面去判断哪一类任务天然更适合自动化，也会忽略不同工作对基础设施、验收口径和权限的依赖。</p>
+<p>我的理解是，适不适合委派，先看三件事：结果能不能独立检查，错误能不能及时看见，错误是不是可以低成本撤回。比如短而难的服务改动，要同时照顾高并发、存量调用方和异常路径；整理一份范围明确的长报告，反倒可以按固定模板逐条追证。实际分工应该沿着这三条边界切，而不是拿「可以独立工作四小时」当招人广告。</p>
+</section>
+<section aria-labelledby="inputs">
+<h2 id="inputs">二、用量和成本怎么读</h2>
+<p>按 API 标价折算，10 月中位研究员每天用掉约 2,400 美元的 Agent 服务，第 90 百分位约 23,000 美元；相较 9 月，报告分别给出 62% 和 105% 的增幅。这里既混合了调用更多、用贵模型、模型行为变化等因素，也受执行框架影响。报告脚注提到，一次临时框架优化上线时，输入 token 明显减少；之后因为与支出无关的原因逐步撤回，折算出的用量又上去。两个月之间的金额差，不全是需求变化；同样的工作负载也可能因为如何传递上下文而变贵。</p>
+<p>另外两把尺子是运行时长和并发。报告把累计八小时的 Agent 运行时间算一个 Agent 工作日，给出的平均值从每位研究员 0.5 个升到 5.7 个；预训练和后训练团队约八个，扩展和基础设施团队约四个。到 10 月中旬，样本中超过三分之二的研究员，日内峰值并发平均至少四个 Agent，超过一成至少十六个。这是多个进程同时工作累加出的运行时间，不能说一个人一天多出了 5.7 个工程师，也不能从峰值推全天有十六个在跑。运行时长主要观测交互式使用，自动化还可能被低估。</p>
+<p>9 月，研究组织的 Agent 使用若按 API 标价折算，约是非股权薪酬的两倍；后者不计股权，而报告称股权通常占该公司研究员目标薪酬的 70% 到 80%。同一报告还说，内部 Codex、ChatGPT 和 API 使用合计只占研究算力的约 2%。前一个比例的分母是货币口径下的一部分薪酬，后一个是整个研究算力，两个数字不冲突。它们既不是公司的实际账单，也不是给别的团队照抄的人员与算力比例。</p>
+<p>如果这些口径要变成预算表，我会并列写三列：实际资源消耗、模型标价折算、每个验收通过的结果所花的总成本。最后一列记上人工复核、失败重跑和卡在队列里的时间。这样换模型、换提示词或改并发时，才不会因为单次调用便宜、报告里的使用量更漂亮，就误判整条流程出了更多有用结果。</p>
+</section>
+<section aria-labelledby="people">
+<h2 id="people">三、人还卡在哪几步</h2>
+<p>最有意思的是访谈。有人用 Agent 搬运评测代码、排查实验、扫描成千上万条数据；另一面也有人遇到低质量代码、不能用的数据产物、错误的分析假设。后训练的一位研究员调整了分工：先让 Agent 做一个样例，他改到满意，再让 Agent 按那个样例铺开。和逐份盯着改相比，这个改动把审查提到了错误尚未复制的时候。初稿跑出来更快，不代表拿这个评测做研究判断也同比更快。</p>
+<p>关于关键点子从哪来，OpenAI 请各领域少数核心贡献者回顾了两代模型。被访者把其列出的后训练和安全监控关键构想归给人，模型协助落地；早一代的预训练访谈也如此。后一代预训练里，则有人描述和 Codex 一起找到关键洞见，也有人提到 Codex 的一个修改意见让最初构想开始起效。这里依赖参与者回忆，人数有限，也不是所有贡献的清单，不能拿来断言模型不会提科研问题。它至少把从提出假设、发现关键修正到实现和复核的几种贡献分开了。</p>
+<p>调查也要同样小心。8 月底至 9 月初，101 位研究人员被问及愿拿多少资源换回更强的编程 Agent。中位回答分别是 30% 的团队算力、40% 的团队人力，两道题是分开问的。另一个十月底小调查中，28 人里 27 人更倾向于用当时最新内部模型，而非一名有经验的研究工程师加较旧模型。它们反映的是当事人如何估价，不是随机撤掉工具后的客观产能，更不是节省人力的实测结果。工具越普及，团队也越可能把任务选成适合它的样子，主观价值的基准随之变了。</p>
+<p>有一个旁证很值得保留：安全与对齐是有记录的研究人周绝对增量最大的方向，1 月至 9 月估计增长 77%。研究人员可以在多个领域同时贡献；报告用公共内部讨论、PR 和文档给人周归类，而不是拿行政归属或全员工时表算。它告诉我组织确实能把人的注意力重新投到某个方向，但看不出单凭 Agent 腾了多少人的时间。新招人和现有人改变关注方向，本来就会同时发生。</p>
+</section>
+<section aria-labelledby="outputs">
+<h2 id="outputs">四、实验多了，发现呢</h2>
+<p>报告列了三个下游信号。第一是每位活跃贡献者改动的代码行数，以 28 天滚动平均呈现，且后来调整了纳入条件，包括排除测试；它是活动量，重写、不必要的改动也能抬高数字。第二是实验，每位活跃实验者的记录实验量，在截至 10 月 18 日的四周里达到 2025 年基线的 1.68 倍。一次实验有没有对照、能不能复现、有没有改变决策，不能从那条曲线看出来。</p>
+<p>第三是模型能力。OpenAI 自己的 OECI 用公开评测加部分内部评测。报告估算，从 2025 年 8 月算起，九个刷新纪录的 OpenAI 模型版本对应的趋势线约为每年 16.4 分；Epoch 的另一条趋势自 2024 年末起约每年 14 分。题目混合不同，时间窗也不同；不能做减法，把 2.4 分归成 Agent 加速。研究投入、人员、数据、模型自身进步和评测组合都在同时变。即使一个月的代码、实验量和能力指标同步走高，也只说明它们同向走了，不能指认是哪一项工作造成了最后的能力提升。</p>
+<aside><p>我更想看的数字是：每个研究员少参加了多少次无效复盘，有多少本来悬而未决的假设被可靠证据排除。如果一项实验只是把同一个失败复现了十次，日志更厚，研究还在原地。</p></aside>
+</section>
+<section aria-labelledby="design">
+<h2 id="design">五、怎样在团队里验证</h2>
+<p>可以从三条经常发生的链路开始：观察、准备和执行。观察主要读结果、提异常并保留出处；准备可以试跑、写草案或生成待验收变更；执行则允许影响正式资源或产物。先给每条链路规定终点。例如监控任务的终点不是写一段摘要，而是能指出是哪条日志、发生在哪个时间窗口、有没有证据说明它不是正常波动；启动任务的终点也不是接口返回成功，还要证明实际跑的是指定实验、产物能够回收、出错有人处理。前者通过率高，不能自动升级成后者的权限。</p>
+<p>验收可以分两轮。第一轮把一批典型任务冻结，留出不让 Agent 提前看到答案的复核样本。让基线与 Agent 组在相同数据版本、相同权限下完成，先比较结果能否被独立验收，再分别记录排队时间、人工判断时间、改了几轮、交付后有没有回退。第二轮观察真实工作里，研究员是换了一批任务来做，还是同一批任务真的少花了工夫。前者也可能创造价值，但要单独报。能省十分钟的任务做得更多，与整个团队把精力放回原来做不动的关键问题，是两种不同的收获。</p>
+<p>还有一个看似反常的验收项：主动停下来的决策。权限不足、前提冲突或者有两种无法自动判定的解释时，停下来给出具体争点，可能就是一个正确结果。如果把停止全算作失败，团队迟早会选中最敢往下跑、最会补齐未知字段的系统。对风险高的流程，应该分别记录完成、正确停下、无谓停下、错了仍往下走。最后一种哪怕次数少，也值得回看完整链路，再决定允许无人值守的范围。</p>
+</section>
+<section aria-labelledby="clinic">
+<h2 id="clinic">六、医学科研里的同一道题</h2>
+<p>把题换到回顾性研究里，很容易看到区别。一个已经冻结了人群定义、时间窗和字段字典的项目，Agent 可以帮忙核缺失、汇总差异，把图表和可运行脚本一起交付。可一旦换了纳入日期、把失访默认为未发生事件，或把同一患者的复查当成独立病例，便改变了研究问题本身。一份图画得好，甚至每个数都能重算，也不能证明这三个决定合理。</p>
+<p>因此我愿意先把能核查、能复现的部分交出去。比如让系统先用合成数据跑一个完整样本，研究者签下分析口径，再放大到一批数据。验收设两个终点：独立复跑能否得到同一份结果；改动上游定义后，旧结果会不会被标为过期。用这两个终点区分「产出完了」和「证据站得住」。人要保留选择研究问题、确认定义和解释结果的权力，具体工作量则可以用独立复核来重新分配。</p>
+<p>回头看 79% 和 35%，我在意的正是它们之间的距离。一支研究团队有了 Agent，最先变便宜的往往是试一次、查一遍、出一份草稿。接下来要做的，是设计清楚哪个结果值得信，哪个动作可以交出去。把这个问题讲清楚，跑得更快才真的有用。</p>
+</section>
+<footer>来源：OpenAI，<a href="https://openai.com/index/research-acceleration-jagged-frontier/">Research acceleration: The jagged frontier</a>（2026 年 11 月 18 日）。文中医疗科研例子及团队验收建议为作者分析。</footer>
+</main></body></html>
