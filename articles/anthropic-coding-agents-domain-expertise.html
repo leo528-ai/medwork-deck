@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人"><meta name="description" content="读 Anthropic 的 40 万次 Claude Code 会话研究：职业门槛降低了，但定义任务、发现偏差和验收结果仍需要领域判断。">
+<link rel="canonical" href="https://leo528-ai.github.io/medwork-deck/articles/anthropic-coding-agents-domain-expertise.html"><title>Agent 能写代码以后，谁来判断写对了？</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7f3;--ink:#262d27;--muted:#5c635b;--line:#ddd9ce;--accent:#295449}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.95 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:830px;margin:auto;padding:clamp(22px,6vw,70px) clamp(20px,5vw,60px) 65px}a{color:var(--accent);text-underline-offset:.17em}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}header{border-bottom:1px solid var(--line);padding-bottom:22px}h1,h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;line-height:1.35}h1{font-size:clamp(31px,6.3vw,58px);margin:.65em 0 .5em;letter-spacing:-.035em}h2{font-size:clamp(22px,4vw,32px);margin:1.55em 0 .55em}p{margin:.85em 0}nav{margin:25px 0 40px;padding:12px 20px;border:1px solid var(--line);border-radius:9px}nav ol{columns:2;margin:.2em 0;padding-left:1.65em}h2{scroll-margin-top:1em}.eyebrow,.byline,figcaption,footer{color:var(--muted);font-size:.88em}.table{overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.3rem 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem;line-height:1.65}caption{text-align:left;padding:.4rem;color:var(--muted)}th,td{text-align:left;vertical-align:top;padding:.5rem;border-top:1px solid var(--line)}aside{margin:1.25em 0;border-left:3px solid var(--accent);padding:.25em 1em;background:#f0efe8}footer{border-top:1px solid var(--line);padding-top:1em;margin-top:3em}@media(max-width:520px){nav ol{columns:1}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><main><article>
+<header><p class="eyebrow"><a href="../blog/">个人博客</a> / Agent 工程</p>
+<h1>Agent 能写代码以后，谁来判断写对了？</h1><p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人 · <time datetime="2026-12-10">2026 年 12 月 10 日</time></p>
+<p>读 Anthropic 的 40 万次 Claude Code 会话研究：职业门槛降低了，但定义任务、发现偏差和验收结果仍需要领域判断。</p><p class="eyebrow">原文：<a href="https://www.anthropic.com/research/claude-code-expertise">Anthropic · Agentic coding and persistent returns to expertise</a>（2026 年 6 月 16 日）</p></header>
+<nav aria-label="文章目录"><strong>目录</strong><ol><li><a href="#split">代码交给它，决定先别交出去</a></li><li><a href="#scope">修代码的份额下降，工作移到了哪里</a></li><li><a href="#verify">能改代码，离有证据地做完还有多远</a></li><li><a href="#repair">出错时，专业性体现在能把问题缩小</a></li><li><a href="#design">把领域经验变成工作台的一部分</a></li><li><a href="#measure">下一次评测，测没有人兜底时会怎样</a></li></ol></nav>
+<section aria-labelledby="split"><h2 id="split">代码交给它，决定先别交出去</h2>
+<p>同一个数据任务，两个人都能让 Agent 写出一段能跑的程序。第一个人说：“帮我看哪个方案效果更好。”第二个人说：“先用分配方案时的分组，不要按事后完成情况重分；把失访单列，再给效果差异。”两条指令不只差几个细节。第二个人知道，如果在分析时把已经发生的结果放回分组规则，最后得到的可能是一个漂亮、稳定、但回答了别的问题的数字。模型可以写完两份代码，却未必能从第一条指令里知道哪些决定不能替用户做。</p>
+<p>Anthropic 在 2026 年 6 月 16 日发表的 Claude Code 研究，给这种分工提供了一组观测数据。它分析了 2025 年 10 月至 2026 年 4 月约 23.5 万人的约 40 万次交互会话。样本覆盖命令行和 Anthropic 自己的交互界面，不包括第三方 IDE、SDK 或无交互执行。研究者用模型给会话分类，再用独立的产品遥测检查部分口径：例如，被判断为创建或修改代码的会话中，九成以上在遥测里确实有代码变化。这能校验「有没有改代码」，不能校验「有没有解决用户的问题」。</p>
+<p>在样本里，人做了约七成规划决定，Claude 做了约八成执行决定。作者统计的是决定归属，不是人机各花多少时间，也不是把复杂程度不同的每项决定换算成同一种生产力单位。定一个数据纳入规则，也许只用一句话；照规则改四份程序，可能要做几十步。少数由人保留的决定，完全可能比很多执行动作更影响结果。</p></section>
+<section aria-labelledby="scope"><h2 id="scope">修代码的份额下降，工作移到了哪里</h2>
+<p>把七个月的会话摊开，约 56% 用来写、修或测试和编排代码；约 17% 用来运行和操作软件，14% 用来规划和探索，13% 产出分析或文字。与其把这些工作一律叫「编程」，不如看各自的终点：修复要能复现旧故障并验证它真的消失；运行软件要看到目标环境的状态改变；写分析要核对数据和口径，并不一定需要新建一个代码仓库。</p>
+<p>样本早晚两端的差异也很明显：修代码从 33% 降到 19%，操作软件从 14% 升到 21%，数据分析和写作合计从约 10% 到约 20%。这是会话构成变化。它没有告诉我们整个市场少修了多少 bug，也无法区分模型升级、产品变化、新用户进入和同一人用法改变分别贡献了多少。但对产品设计有个实在的提醒：如果只盯代码增删行数，就会漏掉越来越多根本不以代码为交付物的任务。</p>
+<p>作者还用公开自由职业岗位的报价，估算每类会话所对应任务的相对价值。按正文口径，平均估值在样本期内上升 27%。这不是企业节省的费用，更不是成交收入。较复杂的需求可以对应更高的岗位报价，但如果成品无人使用、执行还有人工补救，经济账会是另一回事。把它看作「用户把哪一类工作交进来了」的指标，比把它当 ROI 更有用。</p></section>
+<section aria-labelledby="verify"><h2 id="verify">能改代码，离有证据地做完还有多远</h2>
+<p>研究把结果分了两层。第一层让分类模型读完整会话，判断目标实现、部分实现、失败或目标不明确；第二层在被判成功的基础上，再要求至少有一项硬信号，例如匹配任务的提交、测试通过，或用户明确确认。约 7.7% 没有清楚目标的会话没有进入这组成功率对照。</p>
+<p>新手级会话达到严格验证成功的比例为 15%，至少部分成功为 77%；中级及以上分别为 28% 至 33%、91% 至 92%。这两条线不能混着读。严格口径没有覆盖到的会话未必全部失败，可能只是没有留下够强的信号；而留下了一条硬信号也不等于半年后还有人在用这份代码。比如测试通过的含义取决于测试本身，提交存在的含义取决于提交是否对应实际任务。研究者没有观测后续使用情况，因此没有办法判断每个会话之后真正发生了什么。</p>
+<p>这里尤其要分开「会话里表现出的专业性」和「一个人拥有的专业资历」。模型按当前对话分类，它看到的是用户是否能说清上下文、提出约束、识别问题，而看不到履历。典型新手会话的一次提示带来约 5 个 Claude 动作，专家级约 12 个。这不证明更长的动作链必然更好。更有用的解释是：约束具体时，Agent 可以在更多低风险步骤上连续工作；如果约束漏了，动作链越长，错误也可能传得越远。</p></section>
+<section aria-labelledby="repair"><h2 id="repair">出错时，专业性体现在能把问题缩小</h2>
+<p>研究单独看了已经出现多条失败信号的会话，比如任务报错、测试失败、反复重试，或者用户明确否定结果。这组会话里，新手级严格验证成功是 4%，专家级是 15%。至少部分成功是 60% 对 80% 至 81%（中级到专家级）。研究尝试按工作类型、任务估值区间、月份、主题和是否软件相关职业做可比对照；但难度仍无法直接测量。已经遇到麻烦的专家级会话，也可能是从一开始就更难的任务。把这个差距归因于培训的效果，原文没有提供这种因果证据。</p>
+<p>想象一份每月经营表，Agent 补齐了所有数字，合计也能对上。但上个月换过客户去重规则，这个月仍沿用旧口径。笼统说「数字看着不对，再查一下」只会让它在现有表里重算；有经验的人会先问：「新老两版对同一批客户到底差在哪？请找一个被合并的账户和一个没被合并的账户。」如果这两行就能重现偏差，不必再读整份明细。报告里的专家优势值得用这种方式解释：会写函数当然有用，知道该拿什么反例去推翻一份看起来完整的答案，有时更有用。</p>
+<p>职业分组也提示不能把「领域判断」简单等同于「程序员」。在产生代码变化的会话中，软件相关职业和其他职业的严格验证成功约为 34% 和 29%，至少部分成功约为 89% 和 88%。这些是已经产生代码变化、且可以从文本推断职业的样本，不能外推为各职业总体的编程成功率。部分管理类会话留下更多明确确认，这也可能影响严格验证口径。职业身份和任务能力是两件事，分类器同样会读错。</p></section>
+<section aria-labelledby="design"><h2 id="design">把领域经验变成工作台的一部分</h2>
+<p>如果用这份研究来设计产品，我会先做三件事。第一，把少数高代价决定放到任务前面：输出供谁用、哪些记录算进去、哪些字段必须保留出处、什么信号能判断完成。在任务开始前给一个具体样例，往往比写十条泛泛而谈的角色指令有用。用户不确定时，可以给默认建议，但要标清默认值会改变什么，而不是偷偷替他选。</p>
+<p>第二，把进度和验收分开。交互上有了草稿、文件已保存、结果经复核，是三种不同的状态。生成文件之后，Agent 可以独立重开它，按原始要求核对内容，而非只看工具回执。比如任务是把若干公开资料汇成一份文档：以原文 ID 为准检查齐不齐，再查正文是不是取自对应文件、表图有没有漏掉、引用链接是否指向正确版本。只查文件数量会放过「少一份又重复一份」；只查标题会放过同名不同版本。确实没有权限看的附件，应写成未核，不应让一条成功状态把这个缺口抹掉。</p>
+<p>第三，出现问题时，优先给用户一个真的能改变结果的选择。一次次让模型从头重写，用户看不到为什么错。把分歧缩成一到两条记录，展示当前规则和备选规则分别怎样处理，往往只需要用户确认一件业务事实。医疗场景里的边界更清楚：生成一份可打开、带来源的文书与确认临床意见是两步，后者需要对应专业人员审核；不能用保存成功代替临床认可。这里谈的是验收设计，不是医疗成效。</p></section>
+<section aria-labelledby="measure"><h2 id="measure">下一次评测，测没有人兜底时会怎样</h2>
+<p>我会用同一批有真值的任务做一个小型对照：一组只给普通需求，另一组额外给三条业务约束和两个反例；控制模型、工具、数据与时间。主指标看交付物能否通过独立验收，而不看对话里说了几次「已完成」。记录严重错误漏报、人工纠正分钟数和用户能否从一次澄清继续做；把没通过和没法判断分开。再做一组交换对照：换执行模型，但不换验收标准，看提升究竟来自更好的执行，还是来自前面把问题说清楚。这个试验还没有做，不能拿上面的会话比例当预期提升幅度。</p>
+<p>Anthropic 的数据能回答一个过去很难回答的问题：普通人实际用 Agent 工作时，把什么环节交给了它？它答不了另一个同样重要的问题：在真实交付中，哪些专业判断已经可以不用人做？在实验里能让 Agent 多跑十步，并不难。更值钱的进展是，那十步跑完以后，人不必再把整件事从头做一遍，而且能说清没重做的理由。</p></section>
+<footer><a href="../blog/">返回博客</a> · <a href="https://www.anthropic.com/research/claude-code-expertise">查看研究与方法附录</a></footer>
+</article></main></body></html>
