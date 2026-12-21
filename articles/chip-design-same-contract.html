@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人"><meta name="description" content="读 OpenAI 芯片设计实验：为什么从规格重写在评测里得分更高，以及怎样证明提速不是少交功能。"><link rel="canonical" href="https://leo528-ai.github.io/medwork-deck/articles/chip-design-same-contract.html"><title>AI 把芯片改快了，原来的功能还在吗？｜胡浩源</title><style>:root{color-scheme:light;--paper:#f9f5ed;--ink:#252722;--muted:#595c52;--accent:#325848;--line:#d6ccba}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.9 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:780px;padding:2rem clamp(1.15rem,5vw,3rem) 4rem;margin:auto}header{margin:3rem 0 1.8rem;border-bottom:1px solid var(--line);padding-bottom:1.5rem}h1,h2{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.35}h1{font-size:clamp(2rem,5vw,3.55rem);margin:.55rem 0 1rem}h2{font-size:clamp(1.4rem,3vw,2rem);margin:2.5rem 0 1rem}p{margin:0 0 1.25rem}nav,footer,.byline,.kicker{font-size:.88rem;color:var(--muted)}.kicker{letter-spacing:.1em;color:var(--accent)}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}.toc{border-left:2px solid var(--line);padding:.6rem 1rem}.toc ol{margin:.5rem 0 0;padding-left:1.4rem}footer{margin-top:3rem;padding-top:1.1rem;border-top:1px solid var(--line)}.lead{font-size:1.07em}@media(max-width:500px){header{margin-top:2rem}body{font-size:17px}}</style></head>
+<body><main><nav aria-label="站点导航"><a href="../blog/">返回博客</a> · <a href="./">全部文章</a></nav><article><header><p class="kicker">评测与可靠性 · <time datetime="2026-12-21">2026 年 12 月 21 日</time></p><h1>AI 把芯片改快了，原来的功能还在吗？</h1><p>读 OpenAI 芯片设计实验：为什么从规格重写在评测里得分更高，以及怎样证明提速不是少交功能。</p><p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人</p></header><nav class="toc" aria-label="文章目录"><strong>目录</strong><ol><li><a href="#score">一、先把这场考试读明白</a></li><li><a href="#boundary">二、跑同一份测试，不等于交同一件货</a></li><li><a href="#silicon">三、真正有说服力的是旧设计上那几刀</a></li><li><a href="#release">四、先写下什么东西不许变</a></li></ol></nav>
+<p class="lead">同样给模型约 11.2 万个 token，五款模型在两颗 RISC-V 内核上都出现了一个反直觉的结果：拿着规格书从头写，比分给它一份现成设计、要求它在旧设计上提速，得分更高。我要是只看曲线，很容易得出「不如推倒重来」的结论。真正值得追问的是：新设计跑得更快，是因为找到了更好的结构，还是因为少做了原设计必须做的事？这两种收益，只有第一种能直接拿去做工程决策。</p>
+
+<section id="score"><h2>一、先把这场考试读明白</h2>
+<p>OpenAI 在 <a href="https://openai.com/index/advancing-chip-design-with-our-models/">2026 年 11 月 18 日的技术文章</a>里做了两种题。优化题交给模型现成的硬件描述，让它提高每秒完成的指令数。设计题给文字规格和接口模板，让模型自己安排数据怎么走、计算在哪些阶段完成。两题对每颗核沿用同一套正确性检查、内存和缓存设定及吞吐目标。总体有 9,881 次计分运行，分布在两个任务、两颗核和不同 token 预算下；这不是 9,881 个独立芯片项目。</p>
+<p>两颗核是 PicoRV32 和 Ibex。入场券是仿真检查：没通过，或者面积超过原核的 16 倍，都计零。过关的方案，在模型看不到的测试负载上测每周期指令数，跨负载取几何平均，再乘上 Yosys 估计的最高时钟频率，得到估算吞吐。每颗核在同样限制下观测到的最好吞吐归一成 1，图上画的是把零分也算进去的平均成绩。约 11.2 万 token 时，GPT-6.2 Astra 在两颗核上的优化题平均分都居首；设计题在相近预算下，PicoRV32 的平均分越过 0.7，Ibex 约 0.75。这些数字不是通过率，也不是比原核快了 70% 或 75%。</p>
+<p>吞吐至少把「少用几个周期」和「每个周期更长」放在了同一张账上。设想一个改动把每周期指令数从 0.8 提到 1.0，但时钟频率从 500 MHz 掉到 360 MHz。每秒指令数实际从 4 亿降到 3.6 亿。局部曲线可以变漂亮，用户等到结果的时间反而更久。反过来，最高频率也不是唯一目标：负载把流水线堵住，时钟再快也不等于交付更快。上面只是假设数字，不是原文实验。</p></section>
+
+<section id="boundary"><h2>二、跑同一份测试，不等于交同一件货</h2>
+<p>原文主动给出了一个解释：从规格设计的方案可以省去原核已有、但测试没要求的一些功能，比如性能计数器和额外指令。少一段逻辑，可能少一些状态和时序负担；如果负载用不到那段逻辑，吞吐评分也不会为缺失扣分。这是一个有根据的解释，研究没有把优势逐项拆成「省掉功能」和「结构更好」各贡献多少。也可能两种办法都用了。况且，16 倍是评测里的面积拒收线，并不意味着任一个具体方案用了那么多面积，更不适合拿来当量产预算。</p>
+<p>如果由我追加一轮，会保留原评测当探索组，再做一组同约束对照。先冻结必须保留的接口与行为，把性能计数、扩展指令等分成不可删和可选两类；给优化与新设计同样的面积、功耗、时序预算。开发阶段可以看反馈，最后一轮冻结设计，在独立负载上比较，记录仿真失败、资源超限、性能不足和物理实现后时序不过这几种不同的结局。不能把它们都抹成一个零分。零分可以用来算赛分，修系统时却必须知道是哪道门没过。</p>
+<p>我还会把通过率、通过后的速度和总体平均分分开报。举个例子：十次生成，方案甲八次通过，成绩都是 0.6，平均 0.48；方案乙五次通过，成绩都是 0.96，平均也是 0.48。如果验证便宜，团队能多试几次再挑，乙可能更值钱；如果每个候选都要占用昂贵的人审或物理实现资源，甲可能是更好的默认。平均分相同，采购工具或排工程产能时，答案并不相同。</p></section>
+
+<section id="silicon"><h2>三、真正有说服力的是旧设计上那几刀</h2>
+<p>报告中更接近交付的证据来自 Jalapeño。向量单元的修改分散在浮点运算、格式转换、归约和特殊函数等位置，模型探索了不同逻辑实现和流水划分；矩阵单元则有更具体的例子：一个乘法器重写在综合时节省约 15% 单元面积，延迟从两个周期降到一个；另一个加法器节省约 15%，仍是两个周期。同样的面积百分比，对上层调度的意义不同：前者改了结果何时可用，后者把时序承诺留在原处。两处 15% 既不能相加，也不能当作整颗芯片省了 15%。</p>
+<p>团队估计，模型建议使整个向量单元的标准单元面积减少约 13%，矩阵单元约 10%，并报告相关优化经硅片上电验证。「真实芯片跑起来」和「每项面积归因是多少」仍是两件事，后者是团队估算。AMD 合作另给出旗舰 GPU IP 相对于已高度优化基线、最高达 14% 的 PPA 改善，PPA 指功耗、性能和面积的取舍，原文没说整个 GPU 三个维度都改善 14%。部分改动已进送制造的设计，另一些进了后续版本的生产设计文件；下一代旗舰 CPU 的部分模块经 AMD 验证为个位数改善。设计文件被采纳、送制造和产品交付是不同里程碑。</p>
+<p>这些例子给协作方式划了边界：模型提出 RTL 候选，工程团队通过 EDA 工具核查行为和几项经济指标，然后决定采不采纳。OpenAI 宣布和 Synopsys 合作训练工具型模型，并不等于已经证明可把流片签核交给模型。要扩大自动化，最先开放的应是多试几种写法、淘汰不合格方案和整理差异，把决定保留给能看完整证据的人。</p></section>
+
+<section id="release"><h2>四、先写下什么东西不许变</h2>
+<p>这篇文章留给我的工程建议很朴素：每个优化任务先写一张验收卡。第一栏写「原来必须保留什么」，第二栏写「这次允许改变什么」，第三栏写「用哪份独立验收证明没少交」。比如，给模型优化一个循证检索流程，可以改检索顺序、并发和去重，却不能为了缩短耗时而默默删掉引用可核查性、适用人群限制或证据不足时的提示。若新旧流程的交付标准没固定，速度的提升很可能只是工作被移回临床人员手里。这是工程类比，不是临床有效性结论。</p>
+<p>我会给探索和发布各保留一个指标：探索看固定时间和预算内能找到多少不同的合格候选；发布看在约束不变时，有多少任务更快且能够被独立验收。探索可以放宽解法，发布不能放宽义务。等一条更高的曲线在功能、质量和成本同口径下仍然更高，才值得把它叫作进步。</p></section>
+
+<footer><h2>原文</h2><p><a href="https://openai.com/index/advancing-chip-design-with-our-models/">OpenAI：Advancing chip design with OpenAI models</a>（2026 年 11 月 18 日）</p></footer></article></main></body></html>
