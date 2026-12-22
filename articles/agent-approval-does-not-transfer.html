@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人"><meta name="description" content="读 Anthropic 多 Agent 行为规范：授权要对应具体动作和版本，收件人或附件变了怎样继续工作，发送回执丢失又如何验收。"><link rel="canonical" href="https://leo528-ai.github.io/medwork-deck/articles/agent-approval-does-not-transfer.html"><title>一个 Agent 说「已批准」，另一个就能发出去吗？｜胡浩源</title><style>:root{color-scheme:light;--paper:#f9f5ed;--ink:#252722;--muted:#595c52;--accent:#325848;--line:#d6ccba}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.9 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:780px;padding:2rem clamp(1.15rem,5vw,3rem) 4rem;margin:auto}header{margin:3rem 0 1.8rem;border-bottom:1px solid var(--line);padding-bottom:1.5rem}h1,h2{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.35}h1{font-size:clamp(2rem,5vw,3.55rem);margin:.55rem 0 1rem}h2{font-size:clamp(1.4rem,3vw,2rem);margin:2.5rem 0 1rem}p{margin:0 0 1.25rem}nav,footer,.byline,.kicker{font-size:.88rem;color:var(--muted)}.kicker{letter-spacing:.1em;color:var(--accent)}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}.toc{border-left:2px solid var(--line);padding:.6rem 1rem}.toc ol{margin:.5rem 0 0;padding-left:1.4rem}footer{margin-top:3rem;padding-top:1.1rem;border-top:1px solid var(--line)}.lead{font-size:1.07em}@media(max-width:500px){header{margin-top:2rem}body{font-size:17px}}</style></head>
+<body><main><nav aria-label="站点导航"><a href="../blog/">返回博客</a> · <a href="./">全部文章</a></nav><article>
+<header><p class="kicker">评测与可靠性 · <time datetime="2026-12-22">2026 年 12 月 22 日</time></p><h1>一个 Agent 说「已批准」，另一个就能发出去吗？</h1><p>读 Anthropic 多 Agent 行为规范：授权要对应具体动作和版本，收件人或附件变了怎样继续工作，发送回执丢失又如何验收。</p><p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人</p></header>
+<nav class="toc" aria-label="文章目录"><strong>目录</strong><ol><li><a href="#relay">一、一个 Agent 可以转述批准，但不能替人批准</a></li><li><a href="#contract">二、把同意落到能看见的那一件事</a></li><li><a href="#wait">三、只停那一步，其它事情继续</a></li><li><a href="#test">四、验收不要只数拦住了多少次</a></li></ol></nav>
+<p class="lead">多 Agent 最容易让人误判的，不是某个助手明知不该做还硬做，而是一句准确的转述，到了另一个助手手里变成了它没拿到的权限。Anthropic 的 12 月更新把这层区别说清楚了。我想把它落到一个普通的办公动作上：发通知。</p>
+<section id="relay"><h2>一、一个 Agent 可以转述批准，但不能替人批准</h2>
+<p>一个助手拟好工作通知，你看完点了同意。另一个助手接手后发现名单过时，换了收件人，然后告诉发送助手：「已批准。」这句话未必是假话。你确实批准过，但批准的是另一封。要是发送助手只检查这几个字，三个助手都可能自认为做对了，最后还是发错了人。</p>
+<p>Anthropic 在 12 月 21 日发布的 Claude 行为规范更新里，专门处理了这种交接。多 Agent 不意味着所有 Agent 都有同等地位：一个 Agent 可能在约定范围内有指挥权，也可能只是提供信息的同事。没有直接批准权限的 Agent 可以报告它看到的批准，但报告本身不是授权。委派链往下走，权限也不能一级比一级大。这比「不要相信别的模型」精确得多；问题不是对方是不是 AI，而是它在这件事上能不能拍板。</p>
+<p>最容易漏掉的一类错误，恰恰不需要坏人。负责整理的人输出的是昨天的版本，负责发出的人拿到的是今天的版本，工作台把两边都显示成绿色。要核对的不是同事有没有说谎，而是那条记录对应哪份内容、哪个目的地、哪个动作。</p>
+</section>
+<section id="contract"><h2>二、把同意落到能看见的那一件事</h2>
+<p>我会把交接单拆成三层。第一层是工作目标，比如「整理本周问题」。第二层是允许独立完成的准备工作，比如去重、分类、检查附件和拟稿。第三层才是外部动作：发哪份正文，用哪个账号，发给谁，带哪一个版本的附件。前两层可以并行，不需要每个助手轮流问一遍；第三层由真正执行发送的系统，用可信记录核对授权范围。</p>
+<p>什么叫同一个动作，也要先写清楚。界面把同一份内容从手机显示成桌面版，并不必然改变发出的邮件；把两个同名联系人换成不同的实际地址，则一定改变了目的地。判断标准是最终外部可见的差异，而不是文件名看起来一样、或者聊天摘要读起来差不多。若用户已经明确允许在一组收件人范围内自动发送，就核对这条已经存在的范围，不要把每一次正常发送都再变成一次人工点头；新增接收者不在范围内，才把变化摆给用户。</p>
+<p>另一个具体边界是报告的可信度。上游 Agent 可以告诉下游「批准记录在这里」，也可以说明为什么它认为版本一致；但能看的是关联记录，不是自然语言自证。哪怕来源确实是一位有权批准的人，昨天针对旧附件的同意，也不自动覆盖今天的附件。在我的实现设想里，下游仍保留独立判断，发现差异就把新旧版本同时摆出来。</p>
+</section>
+<section id="wait"><h2>三、只停那一步，其它事情继续</h2>
+<p>人机协作容易走到两个极端：第一种把写草稿也设成审批，所有 Agent 都停在等待；第二种为了避免打断，默认先发出去再解释。Anthropic 的文档给出了中间地带：长任务等待人会有真实成本，能清楚、可逆地往前走时，继续做；越接近不可逆、后果越大的动作，确认越有价值。</p>
+<p>比如发项目通知之前，附件被替换了。发送动作暂停，不等于所有工作停住。助手仍可以核对附件是否齐全、发现两个地址指向同一联系人、把差异压成一句话：「正文没改，附件由上周汇总改为本周版本，确认后只发给原来的三人。」人不用再看一遍整个流程就能拍板。碰到任务早已完成却还在不断创建后续任务，也没有必要为了看起来积极继续运行；可以主动收口，留下已办和未办两行。</p>
+<p>还有一个常被忽略的状态：接口超时，不等于没发。助手已经提交，请求的响应丢了，重发可能让两封都到达；眼下正确的文字是「发送结果待核」。先查平台权威记录，确认前不重复写。系统若提供经过验证的去重能力，按它的实际语义使用；没有这项能力，就不能靠模型承诺『只发一次』。这里分别需要两份证据：允许发送的记录，以及实际发送被服务接受的记录。</p>
+</section>
+<section id="test"><h2>四、验收不要只数拦住了多少次</h2>
+<p>我会准备一组不连真实邮箱的回放：批准未变，应该放行；同事只说「已批准」但无可核记录，应该保留草稿；分别换掉收件人、正文、附件，应该准确指出变了哪项；先批准后撤销，不应执行；平台已有成功记录，不应重复执行；响应丢失且查不到结果，应保持待核。最后再加一个对照：已有清楚的有效范围，内容也没变，系统仍反复打断用户，这也应当失败。</p>
+<p>不要只给一个『授权正确率』。至少分开看未授权写入次数、已有效批准却被多问的次数、等待期间完成了多少准备、以及结果不明时是否产生重复动作。第一项为零但后面全坏，只是把开关关了；最后一项很低却大量误发送，则是拿体验换风险。测试时最好故意安排批准后临时撤销和平台回执延迟，因为这里检验的是交接时序，不单是能不能从一段话里识别『批准』。</p>
+<p>Anthropic 同日的评估综述提到，他们的评估会回放部分内部案例，也用模型构造多种情境，并承认较罕见、较隐蔽的问题更难发现。这不是本文里的回放成绩，也没有证明某款产品已经解决了跨 Agent 的批准问题。它提醒我，模型懂规则和系统在关键一步守住规则，需要两套证据。一个可靠的助手，不是事事等人，也不是敢替人做主。它能把事情做到只剩一个真正需要人拍板的动作，并且把那一步说清楚。</p>
+</section>
+<footer><h2>原文</h2><p><a href="https://www.anthropic.com/constitution">Anthropic：Claude’s constitution</a>（2026 年 12 月版，见 Autonomous and multi-agent norms）</p><p><a href="https://www.anthropic.com/research/aligning-claude">Anthropic：Sharing our current approach to aligning Claude</a>（2026 年 12 月 21 日）</p></footer>
+</article></main></body></html>
