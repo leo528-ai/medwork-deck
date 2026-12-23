@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人"><meta name="description" content="读 GPT-Ada 的两项物理研究：从宇宙的稳定性到手征规范理论，把创造新假设、数学证明与物理可信度分开。"><link rel="canonical" href="https://leo528-ai.github.io/medwork-deck/articles/gpt-ada-physics-proof-boundaries.html"><title>AI 给出一个理论之后，物理学家还要证明什么？｜胡浩源</title><style>:root{color-scheme:light;--paper:#f9f5ed;--ink:#252722;--muted:#595c52;--accent:#325848;--line:#d6ccba}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.9 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:780px;padding:2rem clamp(1.15rem,5vw,3rem) 4rem;margin:auto}header{margin:3rem 0 1.8rem;border-bottom:1px solid var(--line);padding-bottom:1.5rem}h1,h2{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.35}h1{font-size:clamp(2rem,5vw,3.55rem);margin:.55rem 0 1rem}h2{font-size:clamp(1.4rem,3vw,2rem);margin:2.5rem 0 1rem}p{margin:0 0 1.25rem}nav,footer,.byline,.kicker{font-size:.88rem;color:var(--muted)}.kicker{letter-spacing:.1em;color:var(--accent)}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}.toc{border-left:2px solid var(--line);padding:.6rem 1rem}.toc ol{margin:.5rem 0 0;padding-left:1.4rem}footer{margin-top:3rem;padding-top:1.1rem;border-top:1px solid var(--line)}.lead{font-size:1.07em}@media(max-width:500px){header{margin-top:2rem}body{font-size:17px}}</style></head>
+<body><main><nav aria-label="站点导航"><a href="../blog/">返回博客</a> · <a href="./">全部文章</a></nav><article>
+<header><p class="kicker">评测与可靠性 · <time datetime="2026-12-23">2026 年 12 月 23 日</time></p><h1>AI 给出一个理论之后，物理学家还要证明什么？</h1><p>读 GPT-Ada 的两项物理研究：从宇宙的稳定性到手征规范理论，把创造新假设、数学证明与物理可信度分开。</p><p class="byline">胡浩源｜京东健康 AI 副总裁，医疗专病大模型 &amp; AI 产品线负责人</p></header>
+<nav class="toc" aria-label="文章目录"><strong>目录</strong><ol><li><a href="#landscape">一、先把一个难题变成可检验的构造</a></li><li><a href="#stability">二、最关键的不是极小值，而是扰动以后它还在不在</a></li><li><a href="#lattice">三、从一张照片走向一部电影</a></li><li><a href="#assessment">四、科研 Agent 的验收，应当有几层证据？</a></li></ol></nav>
+<p class="lead">如果一个模型提出了一套新的物理理论，最值得问的并不是它能写出多少公式，而是我们能不能找到一个本来不该成立的条件，让它的结论真正失败。OpenAI 刚公布的两项 GPT-Ada 物理研究，给出了这种判断的具体例子。</p>
+<section id="landscape"><h2>一、先把一个难题变成可检验的构造</h2>
+<p>假如一个高维空间有几个尺寸可以改变，我们想让其中三个空间维度持续膨胀，而其它维度保持有限。如果某个方向的扰动会让隐藏的空间无限扩张，这个构造就不成立。寻找到正的能量还不够，必须找到一个在所有相关方向上都有恢复力的局部最低点。1998 年发现的宇宙加速膨胀，正是驱动物理学家在量子引力框架中寻找这种构造的原因之一。</p>
+<p>12 月 21 日 OpenAI 介绍了 GPT-Ada 参与的两项研究。第一项由 G. Bruno De Luca、Eva Silverstein 和 Gonzalo Torroba 提出，在 M 理论中寻找四维 de Sitter 时空。设计中有两级稳定机制。先让内部几何、负张力源和通量的主要贡献接近抵消，再让量子真空效应和剩余的能量项竞争。这解释了一个反直觉的现象：卡西米尔能量虽然相对主导项很小，却仍能影响最后的稳定性。</p>
+<p>这个思路既没有假设所有尺度都是自由可调的，也不是简单地让模型搜一个漂亮的数值。论文先对整体体积做分析，再考察形状的变化，以及内部场能否调整到破坏原来的能量极小值。直观上，如果只考虑一条坐标轴，就可能在鞍点上得到一条看似完美的曲线；换一个方向，系统却会从坡上滑走。这恰好是一个适合交给计算系统检查、但必须先由专家定义清楚的问题。</p>
+</section>
+<section id="stability"><h2>二、最关键的不是极小值，而是扰动以后它还在不在</h2>
+<p>这篇预印本的摘要给出了在指定有效场论假设下的结果：四维无量纲宇宙常数约为 7×10⁻³⁵。它是该理论构造中的数值，不是对观测宇宙常数的拟合，更不是发现了我们宇宙真正的高维结构。结论依赖局域源匹配、有效场论的适用范围等假设。论文的所谓稳定性也有明确的计算边界：对相关内部模态，有一组计算检验到了十一维普朗克动量尺度的 12%。</p>
+<p>真正有意思的是作者自己交代的迭代过程。模型最初给了一个可行的方向，但人很难从冗长论证中判断定量界限是否真的成立。研究者确认了关键机制，然后建议怎样处理翘曲约束、利用局域解和近似的动量守恒限制不同模态之间的耦合。经重新采样，模型给出进一步简化的构造；后续还用不同计算路线检查恢复力与高阶修正的影响。这不是一个模型收到一句“解决宇宙加速膨胀”的指令，就独立完成全部理论的故事。</p>
+<p>附录的 Python 数值和 Lean 证明特别值得注意。这里的形式化证明覆盖墙上规范丛的某些拼接条件、周期及通量量子化关系，不是把整篇物理理论都证明了。Lean 可以很严格地保证一个已定义命题从前提推出；如果有效场论近似不适用，或者构造遗漏了某一类物理自由度，仅仅因为有一段证明代码，不能排除这类问题。</p>
+</section>
+<section id="lattice"><h2>三、从一张照片走向一部电影</h2>
+<p>第二项工作由 Nathaniel Craig 提出，针对的则是粒子物理标准模型的实时模拟。标准模型的弱相互作用区分左右手性；若把连续空间粗糙地离散为网格，采用朴素方法离散费米子，麻烦会出现：计算中产生我们不想描述的镜像费米子。想消除这些自由度，又不能破坏规范对称性。这两件事必须一起做到。</p>
+<p>已有工作可以尝试在四维欧氏时空网格上定义相关理论，但把这种数学对象直接变成具有正确幺正时间演化的理论，并不容易。Craig 在新构造中把空间离散化，时间保持连续，并写出局域相互作用，尝试使镜像费米子在低能量下不再参与动力学，同时保持规范对称性。论文给出两个实现，一个提供原理层面的证明，另一个讨论更有实际模拟前景的方案。它展示了有意义的进展，但距离在真正有用的规模上完整运行标准模型还有验证工作。</p>
+<p>论文还明确说明，结果是在 GPT-Ada 大量辅助下取得，并经解析与数值工作验证；正文以人为主、AI 辅助编辑，补充材料则相反。这个细节比谁生成了更多页文字更重要。能不能让专业研究者看到每一步为何成立，并检查模型省掉了哪些困难，决定了结果能否被其它研究者接着使用。</p>
+</section>
+<section id="assessment"><h2>四、科研 Agent 的验收，应当有几层证据？</h2>
+<p>如果要把这类工作变成可复用的研究方法，我更愿意把系统分成三个任务。第一层负责提出可替代的机制，并交代它继承的已有结果与新引入的假设；第二层推导形式化的约束，生成可复算的代码和反例；第三层由了解专业领域的人判断：那些被写进证明的假设，在目标问题中是否真的适用。三个角色可以由人和 AI 分工，但不能用同一个模型的一段总结相互背书。</p>
+<p>例如在第一项研究里，可以先固定一份候选势能函数，然后让另一条路径重算梯度、最小特征值与参数扰动后的结果，再检查数值精度和模态截断。这些检查只能回答定义后的问题。专家仍要判断遗漏的物理效应、边界条件以及理论尺度的可信程度。对第二项研究同理，应分别记录规范对称性、低能镜像自由度和真实可运行的模拟条件，而不是用一句“能模拟标准模型”覆盖全部。</p>
+<p>我会用三个数来验收这种协作：专家最终接受了多少新构造；其中多少复算或独立审查后仍成立；研究者从接手模型输出到确认结果总共花了多少时间。对于暂时无法重现的工作，应记录卡在哪一层，而非把它统计成成功。只有当人工和计算验证都可复用时，科研的速度才不只是更快地产出一份长文。</p>
+<p>这次公开的都是预印本，也没有给出足以计算全部研究生产率的对照实验。我们可以看到具体机制和验证路径，却无法由两个成功案例推断模型对所有科学研究的平均贡献。它们真正改变的问题是：大模型可以提出过去很难想到的构造之后，人怎样以辨别假设、设计检验和解释结果为职责，让一个研究方向经得起其它人的挑战。</p>
+</section>
+<footer><h2>原文与论文</h2><p><a href="https://openai.com/index/gpt-ada-physics/">OpenAI：GPT-Ada helps physicists make progress on decades-old problems</a>（2026 年 12 月 21 日）</p><p><a href="https://arxiv.org/abs/2612.30255">De Luca、Silverstein、Torroba：A Frontier de Sitter model in M theory</a>（预印本，重点 §1.2、§5、附录 F）</p><p><a href="https://cdn.openai.com/pdf/e30847dd-30ae-4b10-94c2-d0797c97be47/hamiltonian-formulation-of-chiral-lattice-gauge-theories.pdf">Craig：Hamiltonian Formulation of Chiral Lattice Gauge Theories</a>（预印本，引言、结论及 AI Use Disclosure）</p></footer>
+</article></main></body></html>

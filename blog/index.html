@@ -47,8 +47,9 @@
 <div><span class="filter-label" id="filter-label">按主题浏览</span><div class="filters" role="group" aria-labelledby="filter-label"><button type="button" data-filter="全部" aria-pressed="true" aria-controls="article-list">全部</button><button type="button" data-filter="长任务与状态" aria-pressed="false" aria-controls="article-list">长任务与状态</button><button type="button" data-filter="上下文与知识" aria-pressed="false" aria-controls="article-list">上下文与知识</button><button type="button" data-filter="工具与协作" aria-pressed="false" aria-controls="article-list">工具与协作</button><button type="button" data-filter="评测与可靠性" aria-pressed="false" aria-controls="article-list">评测与可靠性</button></div></div>
 <div class="search-box"><label class="search-label" for="article-search">搜索文章</label><input id="article-search" type="search" placeholder="标题、关键词或主题…" autocomplete="off" aria-controls="article-list"></div>
 </div>
-<p class="result-count" id="result-count" role="status" aria-live="polite" aria-atomic="true">共 44 篇文章 · 更新于 2026 年 12 月 21 日</p>
+<p class="result-count" id="result-count" role="status" aria-live="polite" aria-atomic="true">共 46 篇文章 · 更新于 2026 年 12 月 23 日</p>
 <ul class="entries" id="article-list">
+<li class="entry" data-category="评测与可靠性"><article><div class="entry-meta"><span>评测与可靠性</span><span>OpenAI 科研解读</span></div><h3><a href="../articles/gpt-ada-physics-proof-boundaries.html">AI 给出一个理论之后，物理学家还要证明什么？</a></h3><p>读 GPT-Ada 的两项物理研究：从宇宙的稳定性到手征规范理论，把创造新假设、数学证明与物理可信度分开。</p><time datetime="2026-12-23">2026 年 12 月 23 日</time></article><span class="entry-arrow" aria-hidden="true">↗</span></li>
 <li class="entry" data-category="评测与可靠性"><article><div class="entry-meta"><span>评测与可靠性</span><span>Anthropic 工程解读</span></div><h3><a href="../articles/agent-approval-does-not-transfer.html">一个 Agent 说「已批准」，另一个就能发出去吗？</a></h3><p>读 Anthropic 多 Agent 行为规范：授权要对应具体动作和版本，收件人或附件变了怎样继续工作，发送回执丢失又如何验收。</p><time datetime="2026-12-22">2026 年 12 月 22 日</time></article><span class="entry-arrow" aria-hidden="true">↗</span></li>
 <li class="entry" data-category="评测与可靠性"><article><div class="entry-meta"><span>评测与可靠性</span><span>OpenAI 科研解读</span></div><h3><a href="../articles/chip-design-same-contract.html">AI 把芯片改快了，原来的功能还在吗？</a></h3><p>读 OpenAI 芯片设计实验：为什么从规格重写在评测里得分更高，以及怎样证明提速不是少交功能。</p><time datetime="2026-12-21">2026 年 12 月 21 日</time></article><span class="entry-arrow" aria-hidden="true">↗</span></li>
 <li class="entry" data-category="评测与可靠性"><article><div class="entry-meta"><span>评测与可靠性</span><span>Google Research 解读</span></div><h3><a href="../articles/deep-review-checkable-objections.html">AI 审稿最值钱的，不是给分</a></h3><p>Google Deep Review 给出的启发：让机器找出值得人复核的问题，再算它到底省没省时间。</p><time datetime="2026-12-18">2026 年 12 月 18 日</time></article><span class="entry-arrow" aria-hidden="true">↗</span></li>
@@ -127,7 +128,7 @@
       if (visible) count += 1;
     });
     buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.filter === active)); });
-    status.textContent = (query || active !== '全部') ? '显示 ' + count + ' / ' + entries.length + ' 篇文章' : '共 ' + entries.length + ' 篇文章 · 更新于 2026 年 12 月 21 日';
+    status.textContent = (query || active !== '全部') ? '显示 ' + count + ' / ' + entries.length + ' 篇文章' : '共 ' + entries.length + ' 篇文章 · 更新于 2026 年 12 月 23 日';
     empty.hidden = count !== 0;
   }
   buttons.forEach(function (button) { button.addEventListener('click', function () { active = button.dataset.filter; update(); }); });
